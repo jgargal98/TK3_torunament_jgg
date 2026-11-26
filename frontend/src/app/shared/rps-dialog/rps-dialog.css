@@ -1,0 +1,89 @@
+/* Same title size as the confirm dialog: the pixel font is very wide. */
+:host {
+  --mat-dialog-subhead-size: 13px;
+  --mat-dialog-subhead-line-height: 1.6;
+}
+
+mat-dialog-content {
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--arcade-muted-ink);
+}
+
+.turn,
+.verdict {
+  font-family: var(--arcade-font);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.verdict {
+  text-align: center;
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.move-button.mat-mdc-outlined-button {
+  height: auto;
+  padding: 12px 4px;
+}
+
+/* Material puts the label in a span: stack the hand above the text. */
+.move-button ::ng-deep .mdc-button__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hand {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.reveal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: var(--arcade-cream);
+  border: var(--arcade-border);
+}
+
+.side .hand {
+  font-size: 44px;
+}
+
+/* The loser stays visible but faded, like the inactive cards. */
+.side.lost {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.nick {
+  font-family: var(--arcade-font);
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: break-word;
+}
+
+mat-dialog-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 24px 20px;
+}

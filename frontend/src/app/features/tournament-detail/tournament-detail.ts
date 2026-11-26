@@ -11,11 +11,12 @@ import { filter, forkJoin, switchMap, timer } from 'rxjs';
 
 import { errorMessage } from '../../core/api';
 import { buildBracket } from '../../core/bracket';
-import { STATUS_LABELS, TournamentDetail as Tournament } from '../../core/models';
+import { ParticipantSummary, STATUS_LABELS, TournamentDetail as Tournament } from '../../core/models';
 import { TournamentApi } from '../../core/tournament-api';
 import { Bracket, WinnerPick } from '../../shared/bracket/bracket';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/confirm-dialog/confirm-dialog';
 import { MatchHistory } from '../../shared/match-history/match-history';
+import { RpsDialog, RpsDialogData } from '../../shared/rps-dialog/rps-dialog';
 
 /** Minimum time the draw animation is shown, even if the API answers sooner. */
 const DRAW_ANIMATION_MS = 1600;
@@ -118,25 +119,26 @@ export class TournamentDetail implements OnInit {
     });
   }
 
-  /** Asks for confirmation (a result cannot be undone) and stores the winner. */
+  /**
+   * Opens the rock, paper, scissors dialog for the match (it also allows giving the win by
+   * hand) and stores the winner it returns. Cancelling the dialog changes nothing.
+   */
   protected pickWinner(pick: WinnerPick): void {
-    if (this.busy()) {
+    const match = this.tournament()?.matches.find((m) => m.id === pick.matchId);
+    if (this.busy() || !match?.participant1 || !match.participant2) {
       return;
     }
     this.dialog
-      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
-        data: {
-          title: `¿Gana ${pick.winner.nick}?`,
-          message: `${pick.winner.logo} ${pick.winner.nick} pasa de ronda y ${pick.loser.nick} queda eliminado. El resultado no se puede cambiar.`,
-          confirmLabel: 'Confirmar',
-        },
+      .open<RpsDialog, RpsDialogData, ParticipantSummary>(RpsDialog, {
+        data: { player1: match.participant1, player2: match.participant2, picked: pick.winner },
+        width: '520px',
       })
       .afterClosed()
       .pipe(
-        filter((confirmed) => confirmed === true),
-        switchMap(() => {
+        filter((winner) => winner !== undefined),
+        switchMap((winner) => {
           this.busy.set(true);
-          return this.api.setWinner(pick.matchId, pick.winner.id);
+          return this.api.setWinner(pick.matchId, winner.id);
         }),
       )
       .subscribe({

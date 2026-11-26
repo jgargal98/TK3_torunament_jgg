@@ -47,7 +47,10 @@ El frontend nunca accede a la base de datos: todo pasa por la API.
 
 ## Estado: Fase 3 · Combates, rondas y campeón ✅
 
-- **Registrar un ganador:** se pulsa sobre un jugador de un combate pendiente en el cuadro y se confirma en un diálogo. Un resultado no se puede deshacer.
+- **Registrar un ganador:** se pulsa sobre un jugador de un combate pendiente en el cuadro y se abre un diálogo. Un resultado no se puede deshacer.
+  - **Piedra, papel o tijera:** los dos jugadores eligen por turnos en la misma pantalla, sin que el otro mire, y luego se revelan las jugadas. Si hay empate se repite.
+  - **Ganador directo:** el mismo diálogo permite dar la victoria al jugador pulsado sin jugar.
+  - El minijuego se resuelve en el frontend (`core/rps.ts`) y envía el ganador al mismo endpoint de siempre. El backend sigue validando que el ganador pertenece al combate.
 - **Reglas que comprueba el backend:**
   - El ganador debe ser uno de los dos jugadores del combate.
   - Un combate resuelto o un BYE no admite resultado.

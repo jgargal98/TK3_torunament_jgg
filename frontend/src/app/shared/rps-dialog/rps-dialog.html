@@ -1,0 +1,71 @@
+<h2 mat-dialog-title>
+  {{ data.player1.logo }} {{ data.player1.nick }} vs {{ data.player2.nick }} {{ data.player2.logo }}
+</h2>
+
+<mat-dialog-content>
+  @switch (step()) {
+    @case ('intro') {
+      <p>Decidid el combate a piedra, papel o tijera. Si hay empate se repite.</p>
+      <p class="muted">El resultado no se puede cambiar después.</p>
+    }
+    @case ('player1') {
+      <p class="turn">Turno de {{ data.player1.logo }} {{ data.player1.nick }}</p>
+      <p class="muted">{{ data.player2.nick }}, no mires la pantalla.</p>
+    }
+    @case ('player2') {
+      <p class="turn">Turno de {{ data.player2.logo }} {{ data.player2.nick }}</p>
+      <p class="muted">{{ data.player1.nick }} ya ha elegido. Ahora no mires tú.</p>
+    }
+    @case ('reveal') {
+      <div class="reveal" aria-live="polite">
+        @for (side of [{ player: data.player1, move: move1() }, { player: data.player2, move: move2() }]; track side.player.id) {
+          <div class="side" [class.lost]="winner() && winner()?.id !== side.player.id">
+            <span class="nick">{{ side.player.nick }}</span>
+            <span class="hand" aria-hidden="true">{{ option(side.move!).icon }}</span>
+            <span class="move">{{ option(side.move!).label }}</span>
+          </div>
+        }
+      </div>
+      @if (winner(); as winner) {
+        <p class="verdict">¡Gana {{ winner.logo }} {{ winner.nick }}!</p>
+      } @else {
+        <p class="verdict">¡Empate! Otra vez</p>
+      }
+      @if (ties() > 0) {
+        <p class="muted">Empates: {{ ties() }}</p>
+      }
+    }
+  }
+
+  @if (step() === 'player1' || step() === 'player2') {
+    <div class="moves">
+      @for (option of moves; track option.move) {
+        <button mat-stroked-button class="move-button" (click)="choose(option.move)">
+          <span class="hand" aria-hidden="true">{{ option.icon }}</span>
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @switch (step()) {
+    @case ('intro') {
+      <button mat-button (click)="close()">Cancelar</button>
+      <button mat-stroked-button (click)="close(data.picked)">Gana {{ data.picked.nick }} directo</button>
+      <button mat-flat-button cdkFocusInitial (click)="play()">Jugar</button>
+    }
+    @case ('reveal') {
+      <button mat-button (click)="close()">Cancelar</button>
+      @if (winner(); as winner) {
+        <button mat-flat-button cdkFocusInitial (click)="close(winner)">Confirmar resultado</button>
+      } @else {
+        <button mat-flat-button cdkFocusInitial (click)="play()">Repetir</button>
+      }
+    }
+    @default {
+      <button mat-button (click)="close()">Cancelar</button>
+    }
+  }
+</mat-dialog-actions>
