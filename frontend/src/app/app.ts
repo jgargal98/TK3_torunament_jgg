@@ -23,9 +23,9 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
         <mat-icon>emoji_events</mat-icon>
         <span>Torneos</span>
       </a>
-      <a routerLink="/informes" routerLinkActive="active" class="nav-link">
+      <a routerLink="/estadisticas" routerLinkActive="active" class="nav-link">
         <mat-icon>leaderboard</mat-icon>
-        <span>Informes</span>
+        <span>Estadísticas</span>
       </a>
     </mat-toolbar>
 

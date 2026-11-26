@@ -20,6 +20,8 @@ export const routes: Routes = [
   { path: 'torneos/nuevo', component: TournamentWizard, title: 'Nuevo torneo · TK3' },
   { path: 'torneos/:id', component: TournamentDetail, title: 'Torneo · TK3' },
   { path: 'torneos/:id/editar', component: TournamentWizard, title: 'Editar torneo · TK3' },
-  { path: 'informes', component: Reports, title: 'Informes · TK3' },
+  { path: 'estadisticas', component: Reports, title: 'Estadísticas · TK3' },
+  // Old URL of the page, kept so saved links keep working.
+  { path: 'informes', redirectTo: 'estadisticas' },
   { path: '**', redirectTo: 'participantes' },
 ];
