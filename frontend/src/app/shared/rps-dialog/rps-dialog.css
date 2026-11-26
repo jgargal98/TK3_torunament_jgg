@@ -30,6 +30,12 @@ mat-dialog-content {
   margin-top: 16px;
 }
 
+.manual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
 .move-button.mat-mdc-outlined-button {
   height: auto;
   padding: 12px 4px;

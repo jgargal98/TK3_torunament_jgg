@@ -13,7 +13,7 @@ import { errorMessage } from '../../core/api';
 import { buildBracket } from '../../core/bracket';
 import { ParticipantSummary, STATUS_LABELS, TournamentDetail as Tournament } from '../../core/models';
 import { TournamentApi } from '../../core/tournament-api';
-import { Bracket, WinnerPick } from '../../shared/bracket/bracket';
+import { Bracket, MatchPlay } from '../../shared/bracket/bracket';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/confirm-dialog/confirm-dialog';
 import { MatchHistory } from '../../shared/match-history/match-history';
 import { RpsDialog, RpsDialogData } from '../../shared/rps-dialog/rps-dialog';
@@ -120,17 +120,16 @@ export class TournamentDetail implements OnInit {
   }
 
   /**
-   * Opens the rock, paper, scissors dialog for the match (it also allows giving the win by
-   * hand) and stores the winner it returns. Cancelling the dialog changes nothing.
+   * Opens the rock, paper, scissors dialog for a pending match (it also allows giving the
+   * win by hand) and stores the winner it returns. Cancelling the dialog changes nothing.
    */
-  protected pickWinner(pick: WinnerPick): void {
-    const match = this.tournament()?.matches.find((m) => m.id === pick.matchId);
-    if (this.busy() || !match?.participant1 || !match.participant2) {
+  protected playMatch(play: MatchPlay): void {
+    if (this.busy()) {
       return;
     }
     this.dialog
       .open<RpsDialog, RpsDialogData, ParticipantSummary>(RpsDialog, {
-        data: { player1: match.participant1, player2: match.participant2, picked: pick.winner },
+        data: { player1: play.player1, player2: play.player2 },
         width: '520px',
       })
       .afterClosed()
@@ -138,7 +137,7 @@ export class TournamentDetail implements OnInit {
         filter((winner) => winner !== undefined),
         switchMap((winner) => {
           this.busy.set(true);
-          return this.api.setWinner(pick.matchId, winner.id);
+          return this.api.setWinner(play.matchId, winner.id);
         }),
       )
       .subscribe({

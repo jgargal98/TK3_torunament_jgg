@@ -8,16 +8,14 @@ import { DuelResult, MOVES, Move, duel, moveOption } from '../../core/rps';
 export interface RpsDialogData {
   player1: ParticipantSummary;
   player2: ParticipantSummary;
-  /** Player that was clicked on the bracket: offered as the manual winner. */
-  picked: ParticipantSummary;
 }
 
 /**
- * intro: choose between playing or giving the win by hand.
  * player1 / player2: each player picks a move while the other one looks away (hot seat).
  * reveal: both moves are shown; a tie sends the game back to player1.
+ * manual: secondary path to give the win by hand without playing.
  */
-type Step = 'intro' | 'player1' | 'player2' | 'reveal';
+type Step = 'player1' | 'player2' | 'reveal' | 'manual';
 
 /** Decides a match with rock, paper, scissors. Closes with the winner, or nothing if cancelled. */
 @Component({
@@ -31,7 +29,7 @@ export class RpsDialog {
   private readonly dialogRef = inject<MatDialogRef<RpsDialog, ParticipantSummary>>(MatDialogRef);
 
   protected readonly moves = MOVES;
-  protected readonly step = signal<Step>('intro');
+  protected readonly step = signal<Step>('player1');
   protected readonly move1 = signal<Move | null>(null);
   protected readonly move2 = signal<Move | null>(null);
   protected readonly ties = signal(0);
@@ -67,6 +65,10 @@ export class RpsDialog {
       this.ties.update((ties) => ties + 1);
     }
     this.step.set('reveal');
+  }
+
+  protected chooseByHand(): void {
+    this.step.set('manual');
   }
 
   protected close(winner?: ParticipantSummary): void {

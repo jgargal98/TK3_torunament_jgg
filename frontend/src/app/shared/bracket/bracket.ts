@@ -4,16 +4,17 @@ import { Component, input, output } from '@angular/core';
 import { BracketMatch, BracketRound, isPlayable } from '../../core/bracket';
 import { ParticipantSummary } from '../../core/models';
 
-export interface WinnerPick {
+/** Pending match the user wants to play: both players are known. */
+export interface MatchPlay {
   matchId: number;
-  winner: ParticipantSummary;
-  loser: ParticipantSummary;
+  player1: ParticipantSummary;
+  player2: ParticipantSummary;
 }
 
 /**
  * Draws the KO tree: one column per round, joined with lines. Each pair of matches
  * (2k, 2k+1) is connected to the match k of the next column. When `interactive` is on,
- * clicking a player of a pending match emits `pick` to register them as the winner.
+ * clicking a pending match emits `play` so the page can decide it.
  */
 @Component({
   selector: 'app-bracket',
@@ -24,19 +25,16 @@ export interface WinnerPick {
 export class Bracket {
   readonly rounds = input.required<BracketRound[]>();
   readonly interactive = input(false);
-  readonly pick = output<WinnerPick>();
+  readonly play = output<MatchPlay>();
 
   protected canPick(match: BracketMatch): boolean {
     return this.interactive() && isPlayable(match);
   }
 
-  protected choose(match: BracketMatch, winner: ParticipantSummary): void {
-    if (!this.canPick(match) || match.id === null) {
+  protected open(match: BracketMatch): void {
+    if (!this.canPick(match) || match.id === null || !match.slot1 || !match.slot2) {
       return;
     }
-    const loser = match.slot1?.id === winner.id ? match.slot2 : match.slot1;
-    if (loser) {
-      this.pick.emit({ matchId: match.id, winner, loser });
-    }
+    this.play.emit({ matchId: match.id, player1: match.slot1, player2: match.slot2 });
   }
 }

@@ -4,9 +4,17 @@
 
 <mat-dialog-content>
   @switch (step()) {
-    @case ('intro') {
-      <p>Decidid el combate a piedra, papel o tijera. Si hay empate se repite.</p>
+    @case ('manual') {
+      <p>¿Quién gana el combate?</p>
       <p class="muted">El resultado no se puede cambiar después.</p>
+      <div class="manual">
+        @for (player of [data.player1, data.player2]; track player.id) {
+          <button mat-stroked-button class="move-button" (click)="close(player)">
+            <span class="hand" aria-hidden="true">{{ player.logo }}</span>
+            {{ player.nick }}
+          </button>
+        }
+      </div>
     }
     @case ('player1') {
       <p class="turn">Turno de {{ data.player1.logo }} {{ data.player1.nick }}</p>
@@ -51,10 +59,13 @@
 
 <mat-dialog-actions align="end">
   @switch (step()) {
-    @case ('intro') {
+    @case ('player1') {
+      <button mat-button (click)="chooseByHand()">Ganador a mano</button>
       <button mat-button (click)="close()">Cancelar</button>
-      <button mat-stroked-button (click)="close(data.picked)">Gana {{ data.picked.nick }} directo</button>
-      <button mat-flat-button cdkFocusInitial (click)="play()">Jugar</button>
+    }
+    @case ('manual') {
+      <button mat-button (click)="play()">Volver al juego</button>
+      <button mat-button (click)="close()">Cancelar</button>
     }
     @case ('reveal') {
       <button mat-button (click)="close()">Cancelar</button>

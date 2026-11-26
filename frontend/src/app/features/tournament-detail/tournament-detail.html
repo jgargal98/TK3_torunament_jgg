@@ -114,7 +114,7 @@
 
     <section class="bracket-section">
       <h2>Cuadro</h2>
-      <app-bracket [rounds]="rounds()" [interactive]="!isFinished() && !busy()" (pick)="pickWinner($event)" />
+      <app-bracket [rounds]="rounds()" [interactive]="!isFinished() && !busy()" (play)="playMatch($event)" />
       <p class="legend">
         <span class="legend-item"><span class="swatch winner"></span> Ganador / pasa por BYE</span>
         @if (!isFinished()) {

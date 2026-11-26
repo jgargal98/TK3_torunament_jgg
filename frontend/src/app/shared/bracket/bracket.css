@@ -153,8 +153,7 @@
   text-decoration: line-through;
 }
 
-.tag,
-.hint {
+.tag {
   margin-left: auto;
   padding: 3px 4px;
   font-family: var(--arcade-font);
@@ -167,35 +166,31 @@
   color: var(--arcade-lime);
 }
 
-/* Pending match: each player is a button to pick the winner. */
+/* Pending match: the whole card is a button that opens the rock, paper, scissors game. */
 .match.playable {
   border-color: var(--arcade-pink);
   box-shadow: 4px 4px 0 var(--arcade-pink);
-}
-
-.row.pick {
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  background: transparent;
-  border: none;
   cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
 }
 
-.row.pick .hint {
-  visibility: hidden;
-  background: var(--arcade-yellow);
-}
-
-.row.pick:hover,
-.row.pick:focus-visible {
+.match.playable:hover,
+.match.playable:focus-visible {
   background: var(--arcade-yellow);
   outline: none;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--arcade-pink);
 }
 
-.row.pick:hover .hint,
-.row.pick:focus-visible .hint {
-  visibility: visible;
+.match.playable .vs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.play-hint {
+  padding: 2px 4px;
+  color: var(--arcade-ink);
   background: var(--arcade-paper);
+  border: 2px solid var(--arcade-ink);
 }

@@ -5,17 +5,29 @@
       <div class="matches">
         @for (match of round.matches; track $index) {
           <div class="slot">
+            <!-- A pending match is one big button: clicking anywhere on it opens the game. -->
             <div
               class="match"
               [class.bye]="match.isBye"
               [class.future]="match.id === null"
               [class.playable]="canPick(match)"
               [class.resolved]="match.winnerId !== null && !match.isBye"
+              [attr.role]="canPick(match) ? 'button' : null"
+              [attr.tabindex]="canPick(match) ? 0 : null"
+              [attr.aria-label]="canPick(match) ? 'Jugar ' + match.slot1?.nick + ' contra ' + match.slot2?.nick : null"
+              (click)="open(match)"
+              (keydown.enter)="open(match)"
+              (keydown.space)="$event.preventDefault(); open(match)"
             >
               <ng-container
                 *ngTemplateOutlet="row; context: { $implicit: match.slot1, match: match }"
               />
-              <div class="vs" aria-hidden="true">VS</div>
+              <div class="vs" aria-hidden="true">
+                VS
+                @if (canPick(match)) {
+                  <span class="play-hint">¡JUGAR!</span>
+                }
+              </div>
               @if (match.isBye) {
                 <div class="row bye-row">— BYE —</div>
               } @else {
@@ -34,17 +46,6 @@
 <ng-template #row let-player let-match="match">
   @if (!player) {
     <div class="row empty">???</div>
-  } @else if (canPick(match)) {
-    <button
-      type="button"
-      class="row pick"
-      [attr.aria-label]="'Registrar a ' + player.nick + ' como ganador'"
-      (click)="choose(match, player)"
-    >
-      <span class="logo" aria-hidden="true">{{ player.logo }}</span>
-      <span class="nick">{{ player.nick }}</span>
-      <span class="hint" aria-hidden="true">WIN?</span>
-    </button>
   } @else {
     <div
       class="row"
